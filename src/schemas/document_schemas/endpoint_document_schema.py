@@ -10,7 +10,7 @@ from src.models.helpers.methods import HttpMethods
 from src.models.helpers.handle_scenario import HandleScenario
 
 
-class EndpointExport(BaseModel):
+class EndpointDocument(BaseModel):
     model_config = ConfigDict(extra='forbid')
 
     project_name: str | None = None
@@ -18,8 +18,8 @@ class EndpointExport(BaseModel):
     path: str = Field(min_length=1, max_length=512)
     status_code: int = Field(ge=100, le=599)
     scenario: HandleScenario = HandleScenario.SUCCESS
-    response_headers: dict[str, str]
-    response_body: JsonValue | None = None
+    response_headers: dict[str, str] = Field(default_factory=dict)
+    response_body: JsonValue | None = Field(default=None)
     is_active: bool
 
     @field_validator('path', mode='before')
