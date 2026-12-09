@@ -24,6 +24,11 @@ from src.models.helpers.handle_scenario import HandleScenario
 
 
 class EndpointService:
+    """Endpoint objects management service class
+
+    session(AsyncSession): Session object to operate with
+    endpoint_repo(EndpointRepository): repository object to procedure operations with database
+    """
     def __init__(
             self, 
             session: AsyncSession, 
@@ -33,6 +38,7 @@ class EndpointService:
         self.session = session
         self.endpoint_repo = endpoint_repo
         self.project_service = project_service
+
 
     # Get concrete endpoint by it's ID
     async def get_endpoint_by_id(self, id: int) -> Endpoint:
@@ -57,6 +63,39 @@ class EndpointService:
         
         return endpoint
 
+    async def find_endpoint_by_params(
+            self,
+            method: HttpMethods,
+            path: str,
+            scenario: HandleScenario,
+            project_id: int | None = None,
+            only_active: bool = True,
+    ) -> Endpoint | None:
+        """Returns Endpoint object with by given set of parameters
+
+        Parameters:
+        project_id(int): Endpoint's project id
+        
+        method(HttpMethods(str)): Requested Endpoint object method
+        
+        path(str): Requested Endpoint object URL
+        
+        scenario(HandleScenario(str)): Requested Endpoint object scenario field
+
+        Returns:
+        Endpoint | None: Found Endpoint object or None
+        """
+        endpoint = await self.endpoint_repo.get_by_route(
+            project_id=project_id,
+            method=method,
+            path=path,
+            scenario=scenario,
+            only_active=only_active,
+        )
+        if endpoint is None:
+            return None
+        return endpoint
+
     # Get concrete endpoint by it's project_id, method, path, scenario
     async def get_endpoint_by_params(
             self,
@@ -71,14 +110,14 @@ class EndpointService:
         Parameters:
         project_id(int): Endpoint's project id
         
-        method(HttpMethods(str)): Endpoint's (request) method
+        method(HttpMethods(str)): Requested Endpoint object method
         
-        path(str): Request url
+        path(str): Requested Endpoint object URL
         
-        scenario(HandleScenario(str)): Handle scenario (success/failure, etc)
+        scenario(HandleScenario(str)): Requested Endpoint object scenario field
 
         Returns:
-        Endpoint: Endpoint object
+        Endpoint | HTTPException: Found Endpoint object or HTTPException
         """
         endpoint = await self.endpoint_repo.get_by_route(
             project_id=project_id,

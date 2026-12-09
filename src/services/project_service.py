@@ -18,11 +18,31 @@ from sqlalchemy.exc import IntegrityError
 
 
 class ProjectService:
+    """Project objects management service class
+
+    session(AsyncSession): Session object to operate with
+    project_repo(ProjectRepository): ProjectRepository object to procedure operations with database
+    """
     def __init__(self, session: AsyncSession, project_repo: ProjectRepository):
         self.session = session
         self.project_repo = project_repo
 
-    # Get concrete project by it's ID
+    async def _persist_project(self, project_data: ProjectCreate) -> Project:
+        """Creates new Project object and flushes created data, but don't commit
+
+        project_data(ProjectCreate): Data for Project object creation
+        """
+        project = await self.project_repo.create(project_data)
+        await self.session.flush()
+        return project
+
+    async def stage_project(self, project_data: ProjectCreate) -> Project:
+        """Helper method, created to call protected self '_persist_project' method safely
+        
+        project_data(ProjectCreate): Data for Project object creation
+        """
+        return await self._persist_project(project_data)
+
     async def get_project_by_id(self, id: int) -> Project:
         """Returns concrete Project object by it's ID.
 
@@ -45,6 +65,17 @@ class ProjectService:
         
         return project
 
+    async def get_project_by_name(self, name: str) -> Project:
+        """Return specific Project object by given name
+        
+        Parameters:
+        name(str): Project's name to search by
+        """
+        # Project object found by given name
+        project = await self.project_repo.get_by_name(name)
+        
+        return project
+
     # Get all project (for future(maybe))
     async def get_all_projects(self) -> list[Project]:
         """Returns list of all Projects objects in database.
@@ -63,7 +94,6 @@ class ProjectService:
 
         return projects
 
-    # Create new project
     async def create_project(
         self,
         project_data: ProjectCreate,
@@ -78,7 +108,7 @@ class ProjectService:
         """
         try:
             # New project object
-            new_project = await self.project_repo.create(project_data)
+            new_project = await self._persist_project(project_data)
 
             # Session commit and refresh new project's data
             await self.session.commit()
