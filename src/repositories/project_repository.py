@@ -14,7 +14,7 @@ class ProjectRepository:
         self.session = session
 
     # Get concrete project by it's id
-    async def get_by_id(self, id: int) -> Project:
+    async def get_by_id(self, id: int) -> Project | None:
         # SQL statement
         stmt = (
             select(Project)
@@ -29,7 +29,7 @@ class ProjectRepository:
         return project
     
     # Get concrete project by it's name
-    async def get_by_name(self, name: int | None) -> Project:
+    async def get_by_name(self, name: str | None) -> Project | None:
         stmt = (
             select(Project)
             .options(selectinload(Project.handles))

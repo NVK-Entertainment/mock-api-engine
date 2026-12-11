@@ -28,7 +28,7 @@ def get_endpoint_service(session: Annotated[AsyncSession, Depends(get_session)])
     """
     # Endpoint repo instance
     endpoint_repo = EndpointRepository(session)
-    project_service = ProjectService(session)
+    project_service = get_project_service(session)
     
     return EndpointService(
         session=session,
@@ -65,8 +65,8 @@ def get_entity_export_service(session: Annotated[AsyncSession, Depends(get_sessi
         Returns:  
         EntityExportService: EntityExportService instance within one session
     """
-    endpoint_service = EndpointService(session)
-    project_service = ProjectService(session)
+    endpoint_service = get_endpoint_service(session)
+    project_service = get_project_service(session)
 
     return EntityExportService(
         session=session,
@@ -83,15 +83,10 @@ def get_entity_import_service(session: Annotated[AsyncSession, Depends(get_sessi
         Returns:  
         EntityImportService: EntityImportService instance within one session
     """
-    project_service = ProjectService(session)
-    project_repo = ProjectRepository(session)
-    endpoint_service = EndpointService(session)
-    endpoint_repo = EndpointRepository(session)
-
+    project_service = get_project_service(session)
+    endpoint_service = get_endpoint_service(session)
     return EntityImportService(
         session=session,
         endpoint_service=endpoint_service,
-        endpoint_repo=endpoint_repo,
         project_service=project_service,
-        project_repo=project_repo,
     )

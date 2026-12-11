@@ -62,7 +62,7 @@ class EntityExportService:
             content=content,
             media_type="application/json",
             headers={
-                "Content-Disposition": f'attachment; filename="endpoint/{endpoint.path}.json"'
+                "Content-Disposition": f'attachment; filename="endpoint/{str(uuid4())}.json"'
             },
         )
 

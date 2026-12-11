@@ -65,7 +65,7 @@ class ProjectService:
         
         return project
 
-    async def get_project_by_name(self, name: str) -> Project:
+    async def get_project_by_name(self, name: str) -> Project | None:
         """Return specific Project object by given name
         
         Parameters:
@@ -87,10 +87,6 @@ class ProjectService:
         """
         # List of Project objects
         projects = await self.project_repo.get_all()
-
-        # Existance check
-        if not projects:
-            return []
 
         return projects
 

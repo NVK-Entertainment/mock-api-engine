@@ -24,7 +24,12 @@ class FileDocument(BaseModel):
     @model_validator(mode='after')
     def _check_type(self):
         if self.type is EntityType.ENDPOINT and len(self.endpoints) != 1:
-            raise ValueError("Exporting type 'endpoint' require exactly one endpoint entity")
-        if self.type is EntityType.GLOBAL and self.projects:
-            raise ValueError("Exporting type 'global' mustn't contain 'project' entities")
+            raise ValueError("Type 'endpoint' require exactly one Endpoint entity")
+        if self.type is EntityType.PROJECT:
+            if len(self.projects) != 1:
+                raise ValueError("Type 'project', require exactly one Project entity")
+            for project in self.projects:
+                for endpoint in self.endpoints:
+                    if endpoint.project_name != project.name:
+                        raise ValueError(f"File contain endpoints that isn't associated with this project:{endpoint}")
         return self

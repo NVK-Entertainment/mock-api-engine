@@ -1,6 +1,6 @@
 from enum import Enum
 
-class ExportEntityType(Enum):
+
+class EntityType(Enum):
     PROJECT = "project"
     ENDPOINT = "endpoint"
-    GLOBAL = "global"

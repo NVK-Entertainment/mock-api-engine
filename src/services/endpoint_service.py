@@ -40,6 +40,22 @@ class EndpointService:
         self.project_service = project_service
 
 
+    async def _persist_endpoint(self, endpoint_data: EndpointCreate) -> Endpoint:
+        """Creates new Endpoint object and flushes created data, but don't commit
+
+        endpoint_data(EndpointCreate): Data for Endpoint object creation
+        """
+        endpoint = await self.endpoint_repo.create(endpoint_data)
+        await self.session.flush()
+        return endpoint
+
+    async def stage_endpoint(self, endpoint_data: EndpointCreate) -> Endpoint:
+        """Helper method, created to call protected self '_persist_endpoint' method safely
+        
+        endpoint_data(EndpointCreate): Data for Endpoint object creation
+        """
+        return await self._persist_endpoint(endpoint_data)
+
     # Get concrete endpoint by it's ID
     async def get_endpoint_by_id(self, id: int) -> Endpoint:
         """Returns concrete Endpoint object by it's ID.
