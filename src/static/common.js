@@ -1,5 +1,3 @@
-// Общие для всех страниц вещи: fetch-обёртка, тосты, сообщение после перезагрузки
-// и общее модальное окно подтверждений/простых форм (#actionModal из base.html).
 window.App = (() => {
   'use strict';
 
@@ -20,7 +18,6 @@ window.App = (() => {
     setTimeout(() => el.remove(), kind === 'error' ? 6000 : 2500);
   }
 
-  // Сообщение, которое нужно показать после перезагрузки страницы
   function flash(text) {
     try { sessionStorage.setItem('flash', text); } catch { /* хранилище недоступно */ }
   }
@@ -120,5 +117,64 @@ window.App = (() => {
     return input;
   }
 
-  return { $, $$, el, toast, flash, reload, go, api, ApiError, openActionModal, textField };
+  // ---------- импорт из JSON ----------
+
+  async function importFile(file) {
+    const data = new FormData();
+    data.append('file', file);
+    let res;
+    try {
+      res = await fetch('/api/v1/management/file/import', { method: 'POST', body: data });
+    } catch {
+      throw new ApiError(0, 'Нет связи с сервером. Проверьте, что бэкенд запущен.');
+    }
+    if (!res.ok) {
+      let message = `Ошибка ${res.status}`;
+      try { message = formatDetail((await res.json()).detail) || message; } catch { /* тело не JSON */ }
+      throw new ApiError(res.status, message);
+    }
+    return res.json(); // ImportReport
+  }
+
+  function reportSummary(report) {
+    const parts = [];
+    if (report.created_projects.length) parts.push(`проектов создано: ${report.created_projects.length}`);
+    if (report.created_endpoints.length) parts.push(`эндпоинтов создано: ${report.created_endpoints.length}`);
+    if (report.skipped_endpoints.length) parts.push(`пропущено как уже существующие: ${report.skipped_endpoints.length}`);
+    return parts.length ? parts.join(', ') : 'в файле не нашлось новых данных';
+  }
+
+  // Подключает выбор файла (input[type=file]) к загрузке на бэкенд и отчёту об импорте.
+  function bindImportInput(input) {
+    if (!input) return;
+    input.addEventListener('change', async () => {
+      const file = input.files[0];
+      input.value = '';
+      if (!file) return;
+      try {
+        const report = await importFile(file);
+        const skipped = report.skipped_endpoints || [];
+        if (!skipped.length) {
+          flash(`Импорт завершён: ${reportSummary(report)}`);
+          reload();
+          return;
+        }
+        openActionModal({
+          title: 'Импорт завершён', confirm: 'Ок',
+          build: (body) => {
+            body.append(el('p', {}, reportSummary(report) + '.'));
+            body.append(el('p', { className: 'small text-body-secondary mb-1' }, 'Пропущены (такой эндпоинт уже есть):'));
+            const ul = el('ul', { className: 'small mb-0' });
+            skipped.forEach((s) => ul.append(el('li', {}, `${s.method} ${s.path}${s.project_name ? ' · ' + s.project_name : ' · Глобальные'}`)));
+            body.append(ul);
+            return { valid: () => true, run: async () => reload() };
+          },
+        });
+      } catch (err) {
+        toast(err instanceof ApiError ? err.message : 'Не удалось импортировать файл', 'error');
+      }
+    });
+  }
+
+  return { $, $$, el, toast, flash, reload, go, api, ApiError, openActionModal, textField, bindImportInput };
 })();

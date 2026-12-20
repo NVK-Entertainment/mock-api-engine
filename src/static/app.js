@@ -2,8 +2,13 @@
 (() => {
   'use strict';
 
-  const { $, $$, api, ApiError, toast, flash, reload, go, openActionModal, textField } = window.App;
+  const { $, $$, api, ApiError, toast, flash, reload, go, openActionModal, textField, bindImportInput } = window.App;
   const APP = JSON.parse($('#app-data').textContent);
+
+  /* ---------- импорт из JSON ---------- */
+
+  $('#import-btn')?.addEventListener('click', () => $('#import-file').click());
+  bindImportInput($('#import-file'));
 
   /* ---------- сайдбар ---------- */
 

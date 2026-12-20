@@ -2,8 +2,13 @@
 (() => {
   'use strict';
 
-  const { $, $$, el, api, ApiError, toast, flash, reload, openActionModal, textField } = window.App;
+  const { $, $$, el, api, ApiError, toast, flash, reload, openActionModal, textField, bindImportInput } = window.App;
   const APP = JSON.parse($('#app-data').textContent);
+
+  /* ---------- импорт из JSON ---------- */
+
+  $('#import-btn')?.addEventListener('click', () => $('#import-file').click());
+  bindImportInput($('#import-file'));
 
   const projectById = (id) => APP.projects.find((p) => p.id === id);
   const endpointById = (id) => APP.endpoints.find((e) => e.id === id);

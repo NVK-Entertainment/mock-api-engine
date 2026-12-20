@@ -33,6 +33,9 @@
       <div class="d-flex align-items-center gap-1 mt-2 text-body-secondary">
         <code class="mock-url text-truncate" id="mock-url"></code>
         <button type="button" class="btn btn-sm btn-icon" id="copy-url" title="Скопировать адрес" aria-label="Скопировать адрес мока"><i class="bi bi-clipboard"></i></button>
+        {% if editor.id %}
+        <a class="btn btn-sm btn-icon" href="/api/v1/management/endpoints/{{ editor.id }}/export" title="Экспортировать в JSON" aria-label="Экспортировать эндпоинт в JSON"><i class="bi bi-download"></i></a>
+        {% endif %}
       </div>
       <p class="small text-body-secondary mt-1 mb-0" id="scenario-hint" hidden>
         Чтобы получить этот ответ, добавьте в запрос заголовок <code>X-mock-scenario: <span id="scenario-hint-value"></span></code>

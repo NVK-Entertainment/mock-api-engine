@@ -1,10 +1,16 @@
 <aside class="sidebar" aria-label="Проекты и эндпоинты">
   <header class="sidebar-head">
     <h1 class="fs-6 fw-bold m-0">Список проектов</h1>
-    <button type="button" class="btn btn-sm btn-icon" data-action="new-project" title="Новый проект" aria-label="Новый проект">
-      <i class="bi bi-plus-lg"></i>
-    </button>
+    <div class="d-flex gap-1">
+      <button type="button" class="btn btn-sm btn-icon" id="import-btn" title="Импортировать из JSON" aria-label="Импортировать из JSON">
+        <i class="bi bi-upload"></i>
+      </button>
+      <button type="button" class="btn btn-sm btn-icon" data-action="new-project" title="Новый проект" aria-label="Новый проект">
+        <i class="bi bi-plus-lg"></i>
+      </button>
+    </div>
   </header>
+  <input type="file" id="import-file" accept="application/json" hidden>
 
   <nav class="tree">
     {% for group in groups %}
@@ -27,6 +33,7 @@
               </button>
               <ul class="dropdown-menu">
                 <li><button class="dropdown-item" type="button" data-action="rename-project" data-id="{{ group.project.id }}">Переименовать</button></li>
+                <li><a class="dropdown-item" href="/api/v1/management/projects/{{ group.project.id }}/export">Экспортировать</a></li>
                 <li><button class="dropdown-item text-danger" type="button" data-action="delete-project" data-id="{{ group.project.id }}">Удалить проект</button></li>
               </ul>
             </div>
@@ -51,6 +58,7 @@
                 <ul class="dropdown-menu">
                   <li><button class="dropdown-item" type="button" data-action="move-endpoint" data-id="{{ ep.id }}">Переместить в проект…</button></li>
                   <li><button class="dropdown-item" type="button" data-action="clone-endpoint" data-id="{{ ep.id }}">Клонировать в проект…</button></li>
+                  <li><a class="dropdown-item" href="/api/v1/management/endpoints/{{ ep.id }}/export">Экспортировать</a></li>
                   {% if ep.project_id is not none %}
                   <li><button class="dropdown-item" type="button" data-action="make-global" data-id="{{ ep.id }}">Сделать глобальным</button></li>
                   {% endif %}
