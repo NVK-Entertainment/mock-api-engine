@@ -3,7 +3,8 @@ from src.repositories.project_repository import ProjectRepository
 # Schemas
 from src.schemas.project_schema import (
     ProjectCreate, 
-    ProjectUpdate
+    ProjectUpdate,
+    ProjectResponse,
     )
 # Typing
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -27,7 +28,8 @@ class ProjectService:
         self.session = session
         self.project_repo = project_repo
 
-    async def _persist_project(self, project_data: ProjectCreate) -> Project:
+
+    async def _persist_project(self, project_data: ProjectCreate) -> ProjectResponse:
         """Creates new Project object and flushes created data, but don't commit
 
         project_data(ProjectCreate): Data for Project object creation
@@ -36,12 +38,14 @@ class ProjectService:
         await self.session.flush()
         return project
 
-    async def stage_project(self, project_data: ProjectCreate) -> Project:
+
+    async def stage_project(self, project_data: ProjectCreate) -> ProjectResponse:
         """Helper method, created to call protected self '_persist_project' method safely
         
         project_data(ProjectCreate): Data for Project object creation
         """
         return await self._persist_project(project_data)
+
 
     async def get_project_by_id(self, id: int) -> Project:
         """Returns concrete Project object by it's ID.
@@ -65,6 +69,7 @@ class ProjectService:
         
         return project
 
+
     async def get_project_by_name(self, name: str) -> Project | None:
         """Return specific Project object by given name
         
@@ -76,7 +81,7 @@ class ProjectService:
         
         return project
 
-    # Get all project (for future(maybe))
+
     async def get_all_projects(self) -> list[Project]:
         """Returns list of all Projects objects in database.
 
@@ -90,10 +95,11 @@ class ProjectService:
 
         return projects
 
+
     async def create_project(
         self,
         project_data: ProjectCreate,
-    ) -> Project:
+    ) -> ProjectResponse:
         """Creates Project object with given data.
 
         Parameters:
@@ -108,9 +114,8 @@ class ProjectService:
 
             # Session commit and refresh new project's data
             await self.session.commit()
-            await self.session.refresh(new_project)
 
-            return new_project
+            return ProjectResponse(id=new_project.id, name=new_project.name, handles=[])
         except IntegrityError:
             # Rolling back failed transaction
             await self.session.rollback()
@@ -120,13 +125,13 @@ class ProjectService:
                 detail="Project with this name already exists"
             )
 
-    # Update concrete project
+
     async def update_project(
         self,
         id: int,
         new_data: ProjectUpdate,
     ) -> Project:
-        """Update concrete Project object by it's ID.
+        """Update specific Project object by it's ID.
 
         Update concrete Project object by it's ID with given data
         And returns it updated object
@@ -148,7 +153,6 @@ class ProjectService:
 
             # Session commit and refresh changed project's data
             await self.session.commit()
-            await self.session.refresh(changed_project)
 
             return changed_project
         except IntegrityError:
@@ -160,9 +164,9 @@ class ProjectService:
                 detail="Project with this name already exists"
             )
 
-    # Delete concrete project by it's id
+
     async def delete_project(self, id: int) -> None:
-        """Delete concrete Project object by it's ID.
+        """Delete specific Project object by it's ID.
 
         Parameters:
         id (int): Project's (object to delete) id

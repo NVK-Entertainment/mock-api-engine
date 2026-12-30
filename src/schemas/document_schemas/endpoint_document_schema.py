@@ -5,7 +5,7 @@ from pydantic import (
     JsonValue,
     field_validator
 )
-from src.core.utils import normalize_path
+from src.core.utils import prepare_mock_path
 from src.models.helpers.methods import HttpMethods
 from src.models.helpers.handle_scenario import HandleScenario
 
@@ -22,7 +22,7 @@ class EndpointDocument(BaseModel):
     response_body: JsonValue | None = Field(default=None)
     is_active: bool
 
-    @field_validator('path', mode='before')
+    @field_validator('path', mode='after')
     @classmethod
-    def _normalize_path(cls, path: str) -> str:
-        return normalize_path(path)
+    def _prepare_mock_path(cls, path: str) -> str:
+        return prepare_mock_path(path)

@@ -253,7 +253,7 @@ class EndpointService:
 
         await self.session.commit()
 
-    # Transform global endpoint to project
+
     async def move_endpoint_to(
             self,
             endpoint_id: int,
@@ -309,6 +309,11 @@ class EndpointService:
             if conflict_endpoint and not conflict_endpoint.is_active:
                 # Reactivate already existing endpoint
                 conflict_endpoint.is_active = True
+
+                conflict_endpoint.status_code=endpoint.status_code
+                conflict_endpoint.response_headers=endpoint.response_headers
+                conflict_endpoint.response_body=endpoint.response_body
+
                 await self.endpoint_repo.delete(endpoint)
 
                 #self.endpoint_repo.delete(endpoint)
@@ -323,15 +328,15 @@ class EndpointService:
                     detail="Active endpoint with this combination of parameters already exists in this project"
                 )
 
-    # Transform global endpoint to project
+
     async def clone_endpoint_to(
             self,
             endpoint_id: int,
             target_project_id: int | None = None,
     ) -> Endpoint:
-        """Clone concrete Endpoint object by it's ID to global or another project scope.
+        """Clone specific Endpoint object by it's ID to <global|another project> scope.
 
-        Searching for Endpoint object by given ID 
+        Searching for Endpoint object by given ID
         And tries to move this record into target scope (targer_project_id)
         
         If succeeded commits new data
@@ -340,10 +345,10 @@ class EndpointService:
             Else raises exception 
 
         Parameters:
-        endpoint_id (int): Promoting Endpoint's object ID
+        endpoint_id (int): Endpoint's object ID
     
         Returns:
-        Endpoint: Promoted Endpoint object
+        Endpoint: Cloned Endpoint object
         """
         # Endpoint object to transfer
         endpoint = await self.get_endpoint_by_id(endpoint_id)
@@ -351,7 +356,7 @@ class EndpointService:
         if target_project_id is not None:
             await self.project_service.get_project_by_id(id=target_project_id)
 
-        # Endpoint object to clone
+        # Endpoint's object data to clone
         clone_data = EndpointCreate(
             project_id=target_project_id,
             method=endpoint.method,
@@ -360,11 +365,12 @@ class EndpointService:
             response_headers=endpoint.response_headers,
             response_body=endpoint.response_body,
             scenario=endpoint.scenario,
+            is_active=endpoint.is_active
         )
 
         # Check if endpoint with this combination of parameters already exists in global scope
         try:
-            cloned_endpoint = await self.create_endpoint(clone_data)
+            cloned_endpoint = await self.endpoint_repo.create(clone_data)
             await self.session.commit()
             await self.session.refresh(cloned_endpoint)
 
@@ -380,7 +386,8 @@ class EndpointService:
                 project_id=target_project_id,
                 method=endpoint.method,
                 path=endpoint.path,
-                scenario=endpoint.scenario
+                scenario=endpoint.scenario,
+                only_active=False,
             )
 
             # Check if conflict Endpoint's record is inactive
@@ -398,6 +405,7 @@ class EndpointService:
                     status_code=status.HTTP_409_CONFLICT,
                     detail="Active endpoint with this combination of parameters already exists in this project"
                 )
+
     
     # Promote (move) endpoint to global scope
     async def promote_endpoint_to_global(self, endpoint_id: int) -> Endpoint:
@@ -427,8 +435,10 @@ class EndpointService:
             if conflict_endpoint and not conflict_endpoint.is_active:
                 conflict_endpoint.is_active = True
 
+                conflict_endpoint.status_code=endpoint.status_code
+                conflict_endpoint.response_headers=endpoint.response_headers
                 conflict_endpoint.response_body=endpoint.response_body
-
+                
                 await self.session.commit()
                 await self.session.refresh(conflict_endpoint)
 

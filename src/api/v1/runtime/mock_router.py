@@ -13,6 +13,7 @@ from typing import Annotated
 from src.models.helpers.methods import HttpMethods
 from src.models.helpers.handle_scenario import HandleScenario
 from src.core.utils import normalize_path
+from urllib.parse import unquote
 
 
 # Api router object
@@ -45,8 +46,11 @@ async def get_mock_response(
     Returns:
     JSONResponse: Endpoint's JSON HTTP-response
     """
-    # Normalize path
-    complete_path = normalize_path(path)
+    raw_query = request.scope["query_string"].decode("latin-1")
+    query = unquote(raw_query)
+    normalized_path = normalize_path(path)
+    
+    complete_path = f"{normalized_path}?{query}" if raw_query else normalized_path
     # Request method
     method = HttpMethods(request.method)
     # Request scenario
@@ -75,6 +79,7 @@ async def get_mock_response(
         headers=endpoint.response_headers,
         content=endpoint.response_body,
     )
+
 
 @router.api_route(
     '/projects/{project_id}/{path:path}',
@@ -126,6 +131,7 @@ async def process_project_mock(
         request=request,
         service=service,
     )
+
 
 @router.api_route(
     '/{path:path}',

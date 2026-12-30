@@ -12,6 +12,7 @@ from fastapi import Response
 from datetime import datetime, timezone
 import json
 from uuid import uuid4
+from urllib.parse import quote
 
 
 class EntityExportService:
@@ -97,11 +98,17 @@ class EntityExportService:
             ensure_ascii=False,
             indent=2,
         )
+
+        ascii_fallback = f"project.{project.id}"
+        filename = f"{project.name}.json"
         
         return Response(
             content=content,
             media_type="application/json",
             headers={
-                "Content-Disposition": f'attachment; filename="project/{project.name}.json"'
+                "Content-Disposition": (
+                    f'attachment; filename="{ascii_fallback}"; '
+                    f"filename*=UTF-8''{quote(filename, safe='')}"
+                )
             },
         )

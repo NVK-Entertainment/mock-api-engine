@@ -10,7 +10,7 @@ from datetime import datetime
 # Helper classes
 from src.models.helpers.handle_scenario import HandleScenario
 from src.models.helpers.methods import HttpMethods
-from src.core.utils import normalize_path
+from src.core.utils import prepare_mock_path
 
 
 # GET schema
@@ -57,10 +57,17 @@ class EndpointCreate(BaseModel):
     is_active: bool = True
 
     # Path field validator (call normalize_path utils function to normalize endpoint's path parameter)
-    @field_validator('path', mode='before')
+    @field_validator('path', mode='after')
     @classmethod
-    def _normalize_path(cls, path:str) -> str:
-        return normalize_path(path)
+    def _prepare_mock_path(cls, path:str) -> str:
+        return prepare_mock_path(path)
+
+    @field_validator("method", "path", "status_code", "scenario", "is_active", "response_headers")
+    @classmethod
+    def reject_none(cls, value:str) -> str:
+        if value is None:
+            raise ValueError("Field can't be None")
+        return value
 
 # PUT/PATCH schema
 class EndpointUpdate(BaseModel):
@@ -73,7 +80,7 @@ class EndpointUpdate(BaseModel):
     # HTTP status code
     status_code: int | None = Field(default=None, ge=100, le=599)
     # HTTP response
-    response_headers: dict[str, str] | None = Field(default_factory=dict)
+    response_headers: dict[str, str] | None = Field(default=None)
     response_body: JsonValue | None = None
     # Handle scenario
     scenario: HandleScenario | None = None
@@ -81,7 +88,16 @@ class EndpointUpdate(BaseModel):
     is_active: bool | None = None
 
     # Path field validator (call normalize_path utils function to normalize endpoint's path parameter)
-    @field_validator('path', mode='before')
+    @field_validator('path', mode='after')
     @classmethod
-    def _normalize_path(cls, path:str) -> str:
-        return normalize_path(path)
+    def _prepare_mock_path(cls, path:str | None) -> str | None:
+        if path is None:
+            return None
+        return prepare_mock_path(path)
+
+    @field_validator("method", "path", "status_code", "scenario", "is_active", "response_headers")
+    @classmethod
+    def reject_none(cls, value:str) -> str:
+        if value is None:
+            raise ValueError("Field can't be None")
+        return value
